@@ -1,0 +1,157 @@
+.resume-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.resume-container h2 {
+  text-align: center;
+  margin-top: 0;
+}
+
+.resume-container input[type="file"] {
+  padding: 1rem;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.resume-container button {
+  padding: 0.8rem;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.resume-container button:hover {
+  background: #218838;
+}
+
+.resume-container button:disabled {
+  background: #88d49a;
+  cursor: not-allowed;
+}
+
+.view-report-btn {
+  background: #007bff !important;
+}
+
+.view-report-btn:hover {
+  background: #0056b3 !important;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.score-container h3 {
+  color: #007bff;
+  font-size: 1.5rem;
+  text-align: center;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 1rem;
+}
+
+.report-section {
+  margin-top: 1.5rem;
+}
+
+.report-section h4 {
+  color: #333;
+  border-left: 4px solid #28a745;
+  padding-left: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.report-section ul {
+  padding-left: 1.5rem;
+  line-height: 1.6;
+}
+
+.close-modal-btn {
+  margin-top: 2rem;
+  width: 100%;
+  background: #dc3545 !important;
+}
+
+.close-modal-btn:hover {
+  background: #c82333 !important;
+}
+
+/* Error styles within modal */
+.error-section {
+  background: #fff5f5;
+  border: 1px solid #ffc9c9;
+  border-radius: 6px;
+  padding: 1.5rem;
+}
+
+.error-title {
+  color: #fa5252 !important;
+  border-left: 4px solid #fa5252 !important;
+  margin-top: 0;
+}
+
+.error-message {
+  font-weight: 600;
+  color: #495057;
+  margin: 0.5rem 0;
+}
+
+.error-details {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  padding: 1rem;
+  font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 0.9rem;
+  color: #e03131;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 1rem 0;
+}
+
+.error-instruction-tip {
+  font-size: 0.9rem;
+  color: #868e96;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
+.error-instruction-tip code {
+  background: #e9ecef;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  font-family: inherit;
+  font-weight: bold;
+}

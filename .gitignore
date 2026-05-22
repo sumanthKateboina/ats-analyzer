@@ -1,0 +1,19 @@
+# Ignore node_modules in client and server
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Ignore local builds
+client/dist/
+dist/
+
+# Ignore environment variables and local configuration files
+.env
+.env.local
+.env.*
+server/.env
+client/.env
+
+# OS files
+.DS_Store
+Thumbs.db
