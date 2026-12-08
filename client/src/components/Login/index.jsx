@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
+import { parseJsonResponse } from "../../utils/api";
 import "./index.css";
 
 const Login = () => {
@@ -22,10 +23,10 @@ const Login = () => {
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response, "Login failed");
 
-      if (!response.ok) {
-        throw new Error(data.error || "Login failed");
+      if (!data.token) {
+        throw new Error("Server did not return an authentication token");
       }
 
       localStorage.setItem("token", data.token);

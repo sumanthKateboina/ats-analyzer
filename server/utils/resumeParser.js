@@ -9,7 +9,7 @@ export async function parseResume(fileBuffer) {
     // Buffer → Uint8Array conversion
     const uint8Array = new Uint8Array(fileBuffer.buffer, fileBuffer.byteOffset, fileBuffer.length);
     
-    const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
+    const loadingTask = pdfjsLib.getDocument({ data: uint8Array, verbosity: 0 });
     const pdf = await loadingTask.promise;
     
     const pagePromises = Array.from({ length: pdf.numPages }, async (_, index) => {

@@ -1,20 +1,38 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
+import { clearStoredToken, getStoredToken, parseJsonResponse } from "../../utils/api";
 import "./index.css";
 
 const YourResumes = () => {
+  const navigate = useNavigate();
   const [selectedFile, setSelectedFile] = useState(null);
+  const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [analysisResult, setAnalysisResult] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
   const handleFileChange = (e) => {
-    setSelectedFile(e.target.files[0]);
+    setSelectedFile(e.target.files[0] || null);
+    setAnalysisResult(null);
+    setShowModal(false);
+    setError("");
   };
 
   const handleUploadAndAnalyze = async () => {
     if (!selectedFile) return;
+    if (!jobDescription.trim()) {
+      setError("Please enter a target job description.");
+      return;
+    }
+
+    const token = getStoredToken();
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -22,8 +40,6 @@ const YourResumes = () => {
       // STEP 1: Upload PDF
       const formData = new FormData();
       formData.append("resume", selectedFile);
-
-      const token = localStorage.getItem("token");
 
       const uploadResponse = await fetch(`${API_BASE_URL}/resume/upload`, {
         method: "POST",
@@ -33,17 +49,12 @@ const YourResumes = () => {
         body: formData,
       });
 
-      const uploadData = await uploadResponse.json();
-
-      if (!uploadResponse.ok) {
-        throw new Error(uploadData.error || "Upload failed");
-      }
+      const uploadData = await parseJsonResponse(uploadResponse, "Upload failed");
 
       // STEP 2: Analyze Resume
       const rawData = {
         resumeText: uploadData.text,
-        jobDescription:
-          "Junior Full Stack Developer. We are looking for a motivated entry-level Full Stack Developer to join our engineering team. You will work on building and maintaining web applications using modern technologies. Requirements: Bachelor's degree in Computer Science or related field. Proficiency in HTML, CSS, JavaScript, and React. Experience with Node.js, Express, and REST APIs. Familiarity with MongoDB or any NoSQL database. Understanding of Git and version control. Strong problem-solving skills and attention to detail. Good communication and teamwork abilities. Nice to Have: Experience with TypeScript, Redux, or Next.js. Exposure to cloud platforms like AWS or Azure. Knowledge of CI/CD pipelines and Docker. Responsibilities: Develop and maintain responsive web applications. Build RESTful APIs and integrate with frontend components. Write clean, maintainable, and well-documented code. Collaborate with designers, product managers, and senior developers. Participate in code reviews and contribute to team best practices. Debug and resolve technical issues across the full stack.",
+        jobDescription: jobDescription.trim(),
       };
 
       const analyzeResponse = await fetch(`${API_BASE_URL}/resume/analyze`, {
@@ -55,15 +66,16 @@ const YourResumes = () => {
         body: JSON.stringify(rawData),
       });
 
-      const analyzeData = await analyzeResponse.json();
-
-      if (!analyzeResponse.ok) {
-        throw new Error(analyzeData.error || "Analysis failed");
-      }
+      const analyzeData = await parseJsonResponse(analyzeResponse, "Analysis failed");
 
       setAnalysisResult(analyzeData);
       setShowModal(true);
     } catch (err) {
+      if (err.status === 401) {
+        clearStoredToken();
+        navigate("/login");
+        return;
+      }
       setError(err.message);
     } finally {
       setLoading(false);
@@ -74,7 +86,21 @@ const YourResumes = () => {
     <div className="resume-container">
       <h2>Upload Your Resume</h2>
       <input type="file" accept=".pdf" onChange={handleFileChange} />
-      <button onClick={handleUploadAndAnalyze} disabled={loading || !selectedFile}>
+      <div className="jd-field">
+        <label htmlFor="job-description">Target Job Description</label>
+        <textarea
+          id="job-description"
+          className="jd-textarea"
+          placeholder="Paste the target job description here..."
+          value={jobDescription}
+          onChange={(e) => setJobDescription(e.target.value)}
+          rows={6}
+        />
+      </div>
+      <button
+        onClick={handleUploadAndAnalyze}
+        disabled={loading || !selectedFile || !jobDescription.trim()}
+      >
         {loading ? "Analyzing..." : "Upload & Analyze"}
       </button>
 
@@ -95,10 +121,11 @@ const YourResumes = () => {
             </div>
             
             {(() => {
+              const rawSuggestions = analysisResult.suggestions;
               const report =
-                analysisResult.suggestions?.analysis ??
-                analysisResult.suggestions ??
-                analysisResult;
+                typeof rawSuggestions?.analysis === "object" && rawSuggestions.analysis !== null
+                  ? rawSuggestions.analysis
+                  : rawSuggestions ?? analysisResult;
 
               return (
                 <div className="report-content">
@@ -115,7 +142,7 @@ const YourResumes = () => {
                     </div>
                   ) : (
                     <>
-                      {report.missingSkills && (
+                      {Array.isArray(report.missingSkills) && (
                         <div className="report-section">
                           <h4>Missing Skills</h4>
                           <ul>
@@ -125,7 +152,7 @@ const YourResumes = () => {
                           </ul>
                         </div>
                       )}
-                      {report.optimizationTips && (
+                      {Array.isArray(report.optimizationTips) && (
                         <div className="report-section">
                           <h4>Optimization Tips</h4>
                           <ul>
@@ -135,7 +162,7 @@ const YourResumes = () => {
                           </ul>
                         </div>
                       )}
-                      {report.improvedBullets && (
+                      {Array.isArray(report.improvedBullets) && (
                         <div className="report-section">
                           <h4>Improved Bullets</h4>
                           <ul>
@@ -143,6 +170,12 @@ const YourResumes = () => {
                               <li key={i}>{bullet}</li>
                             ))}
                           </ul>
+                        </div>
+                      )}
+                      {typeof report.analysis === "string" && (
+                        <div className="report-section">
+                          <h4>AI Analysis</h4>
+                          <p className="analysis-fallback-text">{report.analysis}</p>
                         </div>
                       )}
                     </>

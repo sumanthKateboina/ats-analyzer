@@ -1,12 +1,23 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { clearStoredToken, getStoredToken } from "../../utils/api";
 import "./index.css";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
+  useLocation();
+  const [, setSyncTick] = useState(0);
+  const token = getStoredToken();
+
+  useEffect(() => {
+    const syncAuth = () => setSyncTick((tick) => tick + 1);
+    window.addEventListener("storage", syncAuth);
+    return () => window.removeEventListener("storage", syncAuth);
+  }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    clearStoredToken();
+    setSyncTick((tick) => tick + 1);
     navigate("/");
   };
 
